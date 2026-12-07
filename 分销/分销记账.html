@@ -173,6 +173,7 @@
         .ledger-item .li-right .li-amount.income { color: #0066FF; }
         .ledger-item .li-right .li-amount.income.void { color: #c0c0c5; text-decoration: line-through; }
         .ledger-item .li-right .li-amount.outcome { color: #333; }
+        .ledger-item .li-right .li-extra { font-size: 10px; color: #86868b; margin-top: 2px; max-width: 200px; }
         .ledger-item .li-right .li-status { font-size: 11px; margin-top: 2px; }
         .ledger-item .li-right .li-status.done { color: #07C160; }
         .ledger-item .li-right .li-status.pending { color: #D48806; }
@@ -322,7 +323,8 @@
                                 <div class="li-time">2026-06-02 10:30</div>
                             </div>
                             <div class="li-right">
-                                <div class="li-amount income">+¥56.00</div>
+                                <div class="li-amount income">+¥74.67</div>
+                                <div class="li-extra">含提成 +¥18.67</div>
                                 <div class="li-status done">已到账</div>
                             </div>
                         </div>
@@ -335,7 +337,8 @@
                                 <div class="li-time">2026-06-01 14:20</div>
                             </div>
                             <div class="li-right">
-                                <div class="li-amount income">+¥30.00</div>
+                                <div class="li-amount income">+¥40.00</div>
+                                <div class="li-extra">含提成 +¥10.00</div>
                                 <div class="li-status done">已到账</div>
                             </div>
                         </div>
@@ -362,7 +365,8 @@
                                 <div class="li-time">2026-05-30 09:15</div>
                             </div>
                             <div class="li-right">
-                                <div class="li-amount income">+¥22.50</div>
+                                <div class="li-amount income">+¥27.00</div>
+                                <div class="li-extra">含提成 +¥4.50</div>
                                 <div class="li-status pending">待结算</div>
                             </div>
                         </div>
@@ -400,7 +404,8 @@
                                 <div class="li-time">2026-05-22 08:30</div>
                             </div>
                             <div class="li-right">
-                                <div class="li-amount income">+¥44.70</div>
+                                <div class="li-amount income">+¥50.66</div>
+                                <div class="li-extra">含提成 +¥5.96</div>
                                 <div class="li-status done">已到账</div>
                             </div>
                         </div>
@@ -453,6 +458,7 @@
             <h4>五、记录详情</h4>
             <ul>
                 <li>每条记录含类型图标、名称、来源、时间、金额与状态；</li>
+                <li>关联机构的订单返佣，金额为<strong>佣金 + 机构额外提成金额</strong>（如 +¥74.67 = 佣金 ¥56.00 + 提成 ¥18.67），并在金额下方小字标注「含提成 +¥金额」，与分销订单列表的「总佣金」口径一致；</li>
                 <li>状态：已到账（绿）、已完成（绿）、待结算（橙）、已作废（灰，订单退款导致该笔预计佣金作废，金额划线展示且不计入收入与提现汇总）。</li>
             </ul>
         </div>

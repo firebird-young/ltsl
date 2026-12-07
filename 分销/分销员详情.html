@@ -75,6 +75,8 @@
         .tag.green { background: #E8F5E9; color: #34c759; }
         .tag.orange { background: #FFF7E6; color: #ff9500; }
         .tag.red { background: #FFF0F0; color: #ff3b30; }
+        .tag.blue { background: #E8F1FF; color: #0066cc; }
+        .tag.purple { background: #F3EEFF; color: #722ED1; }
 
         /* ===== 右侧功能说明面板 ===== */
         .func-panel {
@@ -408,7 +410,7 @@
             <h4>四、分销订单表格</h4>
             <ul>
                 <li>采用与「分销订单管理」一致的表格结构，列出该分销员的推广订单；</li>
-                <li>列含：订单编号、订单名称、订单金额、下单人账号、分佣比例、佣金、<strong>所属机构、机构额外提成比例、额外提成金额、总佣金</strong>、下单时间、结算时间、状态（已结算 / 待结算 / 已作废）；</li>
+                <li>列含：订单编号、订单名称、<strong>分销产品类型</strong>（<span class="tag blue" style="font-size:11px;">课程</span> / <span class="tag purple" style="font-size:11px;">商品</span>）、订单金额、下单人账号、分佣比例、佣金、<strong>所属机构、机构额外提成比例、额外提成金额、总佣金</strong>、下单时间、结算时间、状态（已结算 / 待结算 / 已作废）；</li>
                 <li><strong>机构额外提成</strong>：订单归属机构在基础分销佣金之外按「额外提成比例」计提的金额（额外提成金额 = 订单金额 × 比例）；未关联机构时显示「—」且无额外提成；</li>
                 <li><strong>总佣金 = 佣金 + 额外提成金额</strong>（蓝色加粗展示），作废订单佣金不计入收益。</li>
             </ul>

@@ -294,9 +294,11 @@
         .rl-item .rl-info { flex: 1; min-width: 0; }
         .rl-item .rl-info .rl-name { font-size: 14px; font-weight: 500; color: #333; }
         .rl-item .rl-info .rl-time { font-size: 11px; color: #bbb; margin-top: 2px; }
+        .rl-item .rl-right { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; }
         .rl-item .rl-amount { font-size: 15px; font-weight: 600; color: #0066FF; flex-shrink: 0; }
         .rl-item .rl-amount.void { color: #c0c0c5; text-decoration: line-through; }
-        .rl-item .rl-status { font-size: 11px; color: #07C160; margin-left: 8px; }
+        .rl-item .rl-extra { font-size: 10px; color: #86868b; margin-top: 2px; }
+        .rl-item .rl-status { font-size: 11px; color: #07C160; margin-top: 2px; }
         .rl-item .rl-status.pending { color: #D48806; }
         .rl-item .rl-status.void { color: #999; }
 
@@ -485,8 +487,11 @@
                                 <div class="rl-name">订单返佣 - 盆景美学·指尖山水</div>
                                 <div class="rl-time">2026-06-02 10:30</div>
                             </div>
-                            <div class="rl-amount">+¥56.00</div>
-                            <div class="rl-status">已到账</div>
+                            <div class="rl-right">
+                                <div class="rl-amount">+¥74.67</div>
+                                <div class="rl-extra">含提成 +¥18.67</div>
+                                <div class="rl-status">已到账</div>
+                            </div>
                         </div>
                         <div class="rl-item">
                             <div class="rl-icon">🎁</div>
@@ -494,8 +499,11 @@
                                 <div class="rl-name">订单返佣 - 诗界无心·草堂寻心</div>
                                 <div class="rl-time">2026-06-01 14:20</div>
                             </div>
-                            <div class="rl-amount">+¥30.00</div>
-                            <div class="rl-status">已到账</div>
+                            <div class="rl-right">
+                                <div class="rl-amount">+¥40.00</div>
+                                <div class="rl-extra">含提成 +¥10.00</div>
+                                <div class="rl-status">已到账</div>
+                            </div>
                         </div>
                         <div class="rl-item">
                             <div class="rl-icon">🎁</div>
@@ -503,8 +511,11 @@
                                 <div class="rl-name">订单返佣 - 搭建小茅屋</div>
                                 <div class="rl-time">2026-05-30 09:15</div>
                             </div>
-                            <div class="rl-amount">+¥22.50</div>
-                            <div class="rl-status pending">待结算</div>
+                            <div class="rl-right">
+                                <div class="rl-amount">+¥27.00</div>
+                                <div class="rl-extra">含提成 +¥4.50</div>
+                                <div class="rl-status pending">待结算</div>
+                            </div>
                         </div>
                         <div class="rl-item">
                             <div class="rl-icon">🎁</div>
@@ -512,8 +523,10 @@
                                 <div class="rl-name">订单返佣 - 云上花开·山野研学</div>
                                 <div class="rl-time">2026-05-28 16:40 · 订单已退款</div>
                             </div>
-                            <div class="rl-amount void">+¥35.00</div>
-                            <div class="rl-status void">已作废</div>
+                            <div class="rl-right">
+                                <div class="rl-amount void">+¥35.00</div>
+                                <div class="rl-status void">已作废</div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -568,6 +581,7 @@
             <h4>六、收益列表</h4>
             <ul>
                 <li>展示最近收益记录（来源订单、时间、金额、状态），最近的最多5条记录，没有则展示“暂无收益记录”；</li>
+                <li>关联机构的订单返佣，金额为<strong>佣金 + 机构额外提成</strong>（如 +¥74.67 = 佣金 ¥56.00 + 提成 ¥18.67），金额下方小字标注「含提成 +¥金额」，与分销记账明细口径一致；</li>
                 <li>状态：已到账（已结算订单计提的佣金，绿）/ 待结算（未达结算条件的预计佣金，橙）/ 已作废（订单退款或未达结算条件，该笔预计佣金作废，灰，不计入收益）；</li>
             </ul>
             <h4>七、常见问题</h4>
