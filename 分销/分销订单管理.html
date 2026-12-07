@@ -581,6 +581,30 @@
         document.getElementById(containerId).innerHTML = html;
     }
 
+    /* ===== 从「分销提现管理」点击提现总金额跳转带入条件 =====
+       URL 形如：分销订单管理.html?distributor=王小明&phone=13812345678&month=2026年6月
+       带入分销员姓名 / 账号 + 该月下单时间区间，用于核对这次提现金额由哪些订单组成 ===== */
+    (function applyUrlFilter() {
+        if (!location.search) return;
+        var q = new URLSearchParams(location.search);
+        var name = q.get('distributor') || '';
+        var phone = q.get('phone') || '';
+        var month = q.get('month') || '';
+        var hit = false;
+        if (name) { document.getElementById('oDistName').value = name; hit = true; }
+        if (phone) { document.getElementById('oDistAcct').value = phone; hit = true; }
+        var m = month.match(/(\d{4})\D+(\d{1,2})/);
+        if (m) {
+            var y = +m[1], mo = +m[2];
+            var pad = function (n) { return n < 10 ? '0' + n : '' + n; };
+            var lastDay = new Date(y, mo, 0).getDate();
+            document.getElementById('oOrderStart').value = y + '-' + pad(mo) + '-01';
+            document.getElementById('oOrderEnd').value = y + '-' + pad(mo) + '-' + pad(lastDay);
+            hit = true;
+        }
+        if (hit) orderPage = 1;
+    })();
+
     /* ===== 初始化 ===== */
     renderOrders();
 </script>
@@ -602,6 +626,7 @@
             </ul>
             <h4>二、分销订单</h4>
             <ul>
+                <li>支持从「<strong>分销提现管理</strong>」点击某笔提现的<strong>提现总金额</strong>跳转进入本页：自动带入该分销员姓名 / 手机号与该提现月份的下单时间区间，展示<strong>该次计算的提现金额是由哪些订单组成</strong>，并同步给出佣金统计总额；</li>
                 <li><strong>独立筛选</strong>：支持按订单编号、订单名称、分销产品类型（可多选）、分销员账号 / 姓名、下单人账号、下单 / 结算时间区间、状态（可多选）组合筛选，各条件相互叠加；</li>
                 <li><strong>分销产品类型</strong>：新增该筛选条件与列表列，区分「<span class="tag blue" style="font-size:11px;">课程</span>」与「<span class="tag purple" style="font-size:11px;">商品</span>」两类分销产品；筛选支持全部类型 / 课程 / 商品多选联动（勾选「全部类型」即全选，取消任一子项后「全部类型」自动取消），与绑定记录页的分销类型口径一致；本期只有课程的分销，这里的字段是为后续扩展使用</li>
                 <li><strong>佣金统计总额</strong>：选择下单或结算时间区间后，表格上方自动汇总该区间内筛选订单数与订单金额、佣金总额及已结算 / 待结算 / 已作废佣金；</li>

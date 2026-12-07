@@ -40,6 +40,12 @@
             background: #fff; border: 1px solid #b3e5d3; border-radius: 9999px;
             padding: 4px 14px;
         }
+        .stage-tip .st-role {
+            font-size: 12px; font-weight: 600; color: #555; cursor: pointer;
+            background: #fff; border: 1px solid #dcdcdc; border-radius: 9999px;
+            padding: 4px 14px; font-family: inherit;
+        }
+        .stage-tip .st-role:hover { border-color: var(--accent); color: var(--accent); }
 
         /* ===== 手机页面容器 ===== */
         .app-container {
@@ -126,7 +132,10 @@
         .top-nav .close-btn svg { width: 20px; height: 20px; }
 
         /* ===== 内容 ===== */
-        .page-body { padding: 14px 0 28px; }
+        .page-body { padding: 14px 0 28px; display: flex; flex-direction: column; }
+        .page-body > .join-wrap { margin-top: 20px; }
+        .join-wrap { display: none; }
+        .join-wrap.show { display: block; }
 
         /* 推广提示条 */
         .share-hint {
@@ -138,6 +147,44 @@
         }
         .share-hint svg { flex-shrink: 0; color: var(--accent); }
         .share-hint .hint-arrow { margin-left: auto; font-size: 14px; color: var(--accent); }
+
+        /* 已绑定机构提示（分销员额外一条） */
+        .share-hint.org-hint {
+            margin-top: 8px; background: #fff;
+            border: 1px solid #b3e5d3; color: #0a7a55;
+        }
+        .share-hint.org-hint .oh-icon { flex-shrink: 0; font-size: 14px; }
+        .share-hint.org-hint b { color: var(--accent); }
+
+        /* 成为推广员吸底板块（非分销员，显隐由 .join-wrap 控制） */
+        .join-promo {
+            margin: 0 16px;
+            background: linear-gradient(135deg, #0E9F6E 0%, #0B7A55 100%);
+            border-radius: 16px; padding: 20px 18px;
+            box-shadow: 0 8px 22px rgba(14,159,110,.28);
+            position: relative; overflow: hidden;
+        }
+        .join-promo::after {
+            content: ''; position: absolute; right: -30px; top: -30px;
+            width: 120px; height: 120px; border-radius: 50%;
+            background: rgba(255,255,255,.08);
+        }
+        .join-promo .jp-title {
+            font-size: 18px; font-weight: 700; color: #fff; letter-spacing: .5px;
+            display: flex; align-items: center; gap: 7px;
+        }
+        .join-promo .jp-desc {
+            font-size: 12.5px; color: rgba(255,255,255,.85); line-height: 1.6;
+            margin-top: 8px; position: relative; z-index: 1;
+        }
+        .join-promo .jp-btn {
+            width: 100%; height: 46px; margin-top: 16px;
+            background: #fff; color: var(--accent-dark);
+            border: none; border-radius: 9999px;
+            font-size: 15.5px; font-weight: 700; cursor: pointer; font-family: inherit;
+            position: relative; z-index: 1; -webkit-tap-highlight-color: transparent;
+        }
+        .join-promo .jp-btn:active { transform: scale(.985); }
 
         /* 课程横条 */
         .share-course {
@@ -490,7 +537,10 @@
     <!-- 舞台说明 -->
     <div class="stage-tip">
         <span class="st-label">分销 · 分享课程手机端页面</span>
-        <span class="st-badge">📱 移动端页面</span>
+        <span style="display:flex; align-items:center; gap:8px;">
+            <span class="st-badge">📱 移动端页面</span>
+            <button class="st-role" id="roleBtn" onclick="toggleRole()">切换为「非分销员」</button>
+        </span>
     </div>
 
     <div class="app-container">
@@ -517,11 +567,16 @@
         <!-- 内容区 -->
         <div class="page-body">
 
-            <!-- 顶部推广提示 -->
-            <div class="share-hint">
+            <!-- 顶部推广提示（仅分销员展示） -->
+            <div class="share-hint" id="shareHint">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 11-5.8-1.6"/></svg>
                 <span>当前推广佣金比例 <b style="color: var(--accent);">15%</b>，分享给好友下单即可拿推广收益</span>
                 <span class="hint-arrow">›</span>
+            </div>
+            <!-- 已绑定机构额外佣金提示（仅分销员展示） -->
+            <div class="share-hint org-hint" id="orgHint">
+                <span class="oh-icon">🏛️</span>
+                <span>你已绑定当前课程机构，可额外获取机构推广佣金比例 <b>2%</b></span>
             </div>
 
             <!-- 课程信息横条 -->
@@ -542,11 +597,11 @@
             <div class="share-section">
                 <div class="ss-title">
                     选择分享方式
-                    <span class="ss-tip">共 2 种</span>
+                    <span class="ss-tip" id="ssTip">共 2 种</span>
                 </div>
                 <div class="share-list">
 
-                    <button class="share-card">
+                    <button class="share-card" onclick="openWechat()">
                         <div class="sc-ic wx">
                             <svg viewBox="0 0 24 24" fill="currentColor">
                                 <path d="M9.5 4C5.36 4 2 6.69 2 10c0 1.74.95 3.31 2.47 4.4-.13.49-.41 1.55-.47 1.78-.07.27.1.27.21.19.09-.06 1.39-.91 1.66-1.09.81.21 1.68.32 2.62.32.16 0 .32 0 .48-.01-.13-.42-.21-.86-.21-1.31 0-2.91 2.71-5.28 6.04-5.28.16 0 .32.01.48.02C14.7 6.36 12.36 4 9.5 4Zm-2 3a1 1 0 110 2 1 1 0 010-2Zm4 0a1 1 0 110 2 1 1 0 010-2ZM14.8 10c-3.04 0-5.5 1.94-5.5 4.33 0 1.21.62 2.3 1.62 3.06-.1.39-.32 1.21-.37 1.39-.06.21.08.21.17.15.07-.05 1.08-.71 1.29-.85.61.17 1.27.27 1.96.27 3.04 0 5.5-1.94 5.5-4.33 0-2.39-2.46-4.33-5.5-4.33Zm-1.8 2.7a.8.8 0 110 1.6.8.8 0 010-1.6Zm3.4 0a.8.8 0 110 1.6.8.8 0 010-1.6Z"/>
@@ -559,7 +614,7 @@
                         <div class="sc-go wx">立即分享 ›</div>
                     </button>
 
-                    <button class="share-card" onclick="openPoster()">
+                    <button class="share-card" id="posterShareCard" onclick="openPoster()">
                         <div class="sc-ic pt">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h7v7h-7z"/><path d="M14 17.5h7M17.5 14v7"/></svg>
                         </div>
@@ -570,6 +625,15 @@
                         <div class="sc-go pt">立即生成 ›</div>
                     </button>
 
+                </div>
+            </div>
+
+            <!-- 成为推广员（仅非分销员展示，吸底） -->
+            <div class="join-wrap" id="joinWrap">
+                <div class="join-promo">
+                    <div class="jp-title">🎁 成为推广员，分享获取收益</div>
+                    <div class="jp-desc">分享课程给好友，好友通过你的分享下单，即可获得课程推广佣金</div>
+                    <button class="jp-btn" onclick="goJoin()">成为推广员</button>
                 </div>
             </div>
 
@@ -678,23 +742,38 @@
         <div class="fp-body">
             <h4>一、页面定位</h4>
             <ul>
-                <li>分销员从「课程详情」点击底部「分享」按钮后进入本页面。</li>
-                <li>本页面提供两种分享途径：<strong>微信直发</strong> 与 <strong>生成分享海报</strong>，对应不同场景。</li>
+                <li>用户从「课程详情」点击底部「分享」按钮后进入本页面。</li>
+                <li>页面按用户身份区分两种状态：<strong>分销员</strong> 与 <strong>非分销员</strong>。</li>
+                <li><strong>本页面所有与推广员相关的展示（推广佣金提示、机构额外佣金提示、成为推广员板块等）均受后台「推广（分销）总开关」控制</strong>：总开关关闭时整体不展示，页面仅保留普通分享能力。</li>
             </ul>
-            <h4>二、页面布局</h4>
+            <h4>二、状态一：非分销员</h4>
             <ul>
-                <li><strong>顶部</strong>：状态栏 + 白底标题栏，左侧返回上级课程详情，右侧关闭按钮（带 ×）；</li>
-                <li><strong>推广提示</strong>：蓝紫渐变横条，说明分销收益；</li>
-                <li><strong>课程横条</strong>：被分享课程的缩略信息（封面 + 标题 + 适用人群 + 价格 + 拼团成行标签）；</li>
-                <li><strong>分享方式</strong>：两宫格卡片 —「分享到微信」「生成分享海报」；</li>
-                <li><strong>分销推广说明</strong>：佣金规则、邀请奖励、升级机制。</li>
+                <li>去掉顶部推广提示条，页面仅保留课程信息与分享方式；</li>
+                <li>分享方式<strong>只有「分享到微信」</strong>一种（不提供生成分享海报）；</li>
+                <li>页面最底部吸底展示显眼板块：<strong>「成为推广员，分享获取收益」</strong>，含一句说明文案与「<strong>成为推广员</strong>」按钮；</li>
+                <li>点击「成为推广员」跳转至「我的推广」页面完成申请。</li>
             </ul>
-            <h4>三、分享到微信</h4>
+            <h4>三、状态二：已经是分销员</h4>
+            <ul>
+                <li>保持完整页面：顶部推广提示（当前推广佣金比例 15%）+ 两种分享方式（分享到微信 / 生成分享海报）；</li>
+                <li>顶部提示栏额外增加一条机构提示：「<strong>你已绑定当前课程机构，可额外获取机构推广佣金比例 2%</strong>」；</li>
+                <li>底部不展示「成为推广员」板块。</li>
+            </ul>
+            <div style="font-size:12px;color:#86868b;line-height:1.7;">原型演示：页面左上角按钮可切换两种状态；也可用 <code>?role=guest</code> 直达非分销员态。</div>
+            <h4>四、页面布局</h4>
+            <ul>
+                <li><strong>顶部</strong>：状态栏 + 白底标题栏，左侧返回上级课程详情；</li>
+                <li><strong>推广提示</strong>：绿色横条，说明当前推广佣金比例（仅分销员展示）；</li>
+                <li><strong>课程横条</strong>：被分享课程的缩略信息（封面 + 标题 + 机构 + 价格 + 拼团成行标签）；</li>
+                <li><strong>分享方式</strong>：分销员两种（分享到微信 / 生成分享海报），非分销员仅一种；</li>
+                <li><strong>底部</strong>：非分销员展示「成为推广员」吸底板块。</li>
+            </ul>
+            <h4>五、分享到微信</h4>
             <ul>
                 <li>点击「分享到微信」卡片，底部弹出微信风格操作面板；</li>
                 <li>面板仅提供「发送给好友」一个动作，点击后自动关闭面板并 toast 提示处理进度。</li>
             </ul>
-            <h4>四、生成分享海报</h4>
+            <h4>六、生成分享海报（仅分销员）</h4>
             <ul>
                 <li>点击「生成分享海报」卡片，打开海报预览层；</li>
                 <li>海报内容由三部分组成：
@@ -706,7 +785,7 @@
                 </li>
                 <li><strong>保存到相册</strong> 按钮：将当前海报页生成图片下载到本地。</li>
             </ul>
-            <h4>五、关闭与返回</h4>
+            <h4>七、关闭与返回</h4>
             <ul>
                 <li>标题栏返回与右侧 × 按钮均回到上级课程详情页；</li>
                 <li>海报面板支持点击空白处关闭，微信面板支持点击空白处或「取消」按钮关闭。</li>
@@ -722,6 +801,35 @@
         if (history.length > 1) { history.back(); }
         else { location.href = '分销.html'; }
     }
+
+    /* ===== 页面状态：分销员 / 非分销员 =====
+       分销员：保留顶部推广提示 + 显示「已绑定当前课程机构，可额外获取机构推广佣金比例 2%」，
+               分享方式为「分享到微信 + 生成分享海报」两种；
+       非分销员：去掉顶部提示，仅保留「分享到微信」，底部吸底展示「成为推广员」板块。
+       URL 加 ?role=guest 可直接进入非分销员态；页面左上角按钮可演示切换。 ===== */
+    var isDistributor = location.search.indexOf('role=guest') === -1;
+
+    function applyRole() {
+        var dist = isDistributor;
+        document.getElementById('shareHint').style.display = dist ? 'flex' : 'none';
+        document.getElementById('orgHint').style.display = dist ? 'flex' : 'none';
+        document.getElementById('posterShareCard').style.display = dist ? 'flex' : 'none';
+        document.getElementById('ssTip').textContent = dist ? '共 2 种' : '共 1 种';
+        document.getElementById('joinWrap').classList.toggle('show', !dist);
+        document.getElementById('roleBtn').textContent = dist ? '切换为「非分销员」' : '切换为「分销员」';
+    }
+
+    function toggleRole() {
+        isDistributor = !isDistributor;
+        applyRole();
+    }
+
+    /* 非分销员点击「成为推广员」→ 我的推广页 */
+    function goJoin() {
+        location.href = '我的推广.html';
+    }
+
+    applyRole();
 
     /* ── 微信分享弹层 ── */
     function openWechat() {

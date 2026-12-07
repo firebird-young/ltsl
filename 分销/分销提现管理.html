@@ -249,6 +249,13 @@
         }
         .wd-group .wdg-item .wdg-amount { flex: 1.4; text-align: center; line-height: 1.45; }
         .wd-group .wdg-item .wdg-amount .amt-total { font-size: 16px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+        /* 提现总金额可点击：跳转分销订单管理查看该笔提现的订单构成 */
+        .wd-group .wdg-item .wdg-amount .amt-total a {
+            color: var(--accent); text-decoration: underline;
+            text-decoration-thickness: 1px; text-underline-offset: 3px;
+            cursor: pointer; transition: opacity 0.2s;
+        }
+        .wd-group .wdg-item .wdg-amount .amt-total a:hover { opacity: 0.75; }
         .wd-group .wdg-item .wdg-amount .amt-sub {
             font-size: 11px; color: var(--ink-subtle); white-space: nowrap;
             font-variant-numeric: tabular-nums;
@@ -778,7 +785,7 @@
                      + '<div class="wdg-idcard">身份证 <i>' + w.idcard + '</i></div>'
                      + '</div>'
                      + '<div class="wdg-amount">'
-                     + '<div class="amt-total">¥' + w.amount.toFixed(2) + '</div>'
+                     + '<div class="amt-total"><a href="分销订单管理.html?distributor=' + encodeURIComponent(w.name) + '&phone=' + w.phone + '&month=' + encodeURIComponent(w.month) + '" title="查看该笔提现金额由哪些订单组成">¥' + w.amount.toFixed(2) + '</a></div>'
                      + '<div class="amt-sub">代扣税 <span class="tax" title="应纳税所得额 ¥' + taxableOf(w.amount).toFixed(2) + '，适用税率 ' + (taxRateOf(taxableOf(w.amount)) * 100) + '%">-¥' + taxOf(w.amount).toFixed(2) + '</span></div>'
                      + '<div class="amt-sub">到账 <b>¥' + netOf(w.amount).toFixed(2) + '</b></div>'
                      + '</div>'
@@ -1036,6 +1043,7 @@
                 <li><strong>状态</strong>：<span class="tag orange" style="font-size:11px;">待提现</span> 已生成未打款；<span class="tag blue" style="font-size:11px;">部分提现</span> 拆笔后仅部分成功，仍有剩余待打；<span class="tag green" style="font-size:11px;">提现成功</span> 已全额打款；<span class="tag red" style="font-size:11px;">提现失败</span> 打款被拒需重发，悬停可看原因；</li>
                 <li><strong>按月分组</strong>：头部汇总当月总额、已转 / 剩余金额、笔数（已转 / 应转）、各状态笔数，右侧为「批量打款」按钮；组内按待提现 → 部分提现 → 失败 → 成功排序；</li>
                 <li><strong>金额构成</strong>：提现总金额 = 代扣税金额 + 实际到账金额；另以三列展示已转账金额、已转账笔数（如 7/11 笔）、剩余转账金额，已转 + 剩余 = 提现总金额（均为税前口径）；</li>
+                <li><strong>提现总金额可点击</strong>：金额为链接（下划线样式），<strong>点击跳转到「分销订单管理」</strong>，按该分销员 + 提现月份过滤，展示该次计算的提现金额是由哪些订单组成；</li>
                 <li><strong>批量打款</strong>：徽标为可打款笔数（待提现 + 部分提现 + 失败），确认弹窗分项列出笔数 / 金额、合计金额与需发起的转账笔数；部分提现只打剩余金额，结果逐笔回写为成功并记录时间；无可打款记录时按钮置灰；</li>
                 <li><strong>单条操作</strong>：待提现记录仅提示「次月 1 号批量打款」；失败记录点「重新打款」整笔重发，部分提现记录仅续打剩余金额；</li>
                 <li><strong>筛选 / 导出</strong>：支持姓名、账号、月份区间、状态多选组合筛选；按当前筛选结果导出 Excel（含总额 / 代扣税 / 到账 / 已转 / 剩余五列及各项合计）；</li>
