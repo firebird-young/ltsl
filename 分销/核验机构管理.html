@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>核验机构管理 - 离泰数链</title>
+    <link rel="stylesheet" href="asset/admin-sidebar.css">
+    <style>
+        :root {
+            --accent: #409EFF;
+            --accent-hover: #66B1FF;
+            --accent-dark: #337ECC;
+            --danger: #F56C6C;
+            --ink: #303133;
+            --ink-muted: #606266;
+            --ink-subtle: #909399;
+            --border: #EBEEF5;
+            --card-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei', Arial, sans-serif;
+            background: #fff; min-height: 100vh; color: var(--ink);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ===== 面包屑 ===== */
+        .breadcrumb { padding: 16px 24px 14px; border-bottom: 1px solid var(--border); }
+        .breadcrumb .crumb-tag {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--accent); color: #fff; font-size: 12px;
+            padding: 5px 12px; border-radius: 4px; text-decoration: none;
+        }
+        .breadcrumb .crumb-tag a { color: #fff; text-decoration: none; opacity: 0.9; }
+        .breadcrumb .crumb-tag a:hover { opacity: 1; }
+        .main { padding: 18px 24px 40px; }
+
+        /* ===== 按钮 ===== */
+        .btn {
+            height: 32px; padding: 0 15px; border-radius: 4px;
+            font-size: 12px; cursor: pointer; font-family: inherit;
+            border: 1px solid transparent; line-height: 30px; white-space: nowrap;
+            transition: all 0.2s;
+        }
+        .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+        .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+        .btn-danger:hover { opacity: 0.85; }
+        .btn-plain { background: #fff; border-color: #DCDFE6; color: var(--ink-muted); }
+        .btn-plain:hover { border-color: var(--accent); color: var(--accent); }
+        .toolbar { margin-bottom: 12px; }
+
+        /* ===== 表格 ===== */
+        .table-wrap { border: 1px solid var(--border); border-radius: 4px; box-shadow: var(--card-shadow); overflow: hidden; }
+        .table-scroll { overflow-x: auto; }
+        table.data-table { width: 100%; min-width: 900px; border-collapse: collapse; background: #fff; }
+        .data-table thead th {
+            background: #F5F7FA; color: var(--ink-subtle); font-size: 12px; font-weight: 600;
+            text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); white-space: nowrap;
+        }
+        .data-table tbody td {
+            font-size: 13px; color: var(--ink-muted); padding: 12px 14px;
+            border-bottom: 1px solid var(--border); white-space: nowrap;
+        }
+        .data-table tbody tr:last-child td { border-bottom: none; }
+        .data-table tbody tr:hover { background: #F5F9FF; }
+        .data-table .col-idx { width: 70px; }
+        .data-table .col-ops { width: 220px; }
+        .op-btn {
+            display: inline-block; min-width: 44px; text-align: center;
+            height: 26px; line-height: 24px; padding: 0 10px; margin-right: 8px;
+            border-radius: 3px; font-size: 12px; cursor: pointer; border: 1px solid transparent;
+            text-decoration: none;
+        }
+        .op-btn:last-child { margin-right: 0; }
+        .op-view, .op-edit { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .op-view:hover, .op-edit:hover { background: var(--accent-hover); }
+        .op-del { background: #FF4D4F; border-color: #FF4D4F; color: #fff; }
+        .op-del:hover { opacity: 0.85; }
+        .empty-row { text-align: center; color: var(--ink-subtle); padding: 30px 0 !important; }
+
+        /* ===== 分页 ===== */
+        .pager {
+            display: flex; align-items: center; gap: 14px;
+            padding: 14px 4px 0; font-size: 12px; color: var(--ink-muted); flex-wrap: wrap;
+        }
+        .pager .total { margin-right: auto; }
+        .pager .page-num {
+            min-width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
+            border: 1px solid var(--accent); background: var(--accent); color: #fff; border-radius: 3px; font-size: 12px;
+        }
+        .pager select {
+            height: 28px; border: 1px solid #DCDFE6; border-radius: 3px;
+            padding: 0 6px; font-size: 12px; color: var(--ink-muted); background: #fff; outline: none;
+        }
+
+        /* ===== 机构信息弹窗（查看 / 编辑 / 新增） ===== */
+        .modal-mask {
+            position: fixed; inset: 0; z-index: 950; background: rgba(0,0,0,0.5);
+            display: none; align-items: flex-start; justify-content: center;
+            padding: 7vh 20px 30px; overflow-y: auto;
+        }
+        .modal-mask.show { display: flex; }
+        .org-modal {
+            width: 900px; max-width: 100%; background: #fff; border-radius: 4px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.24); overflow: hidden;
+        }
+        .org-modal .om-head {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 20px 28px 16px; border-bottom: 1px solid var(--border);
+        }
+        .org-modal .om-title { font-size: 18px; font-weight: 500; color: var(--ink); }
+        .org-modal .om-close {
+            width: 28px; height: 28px; border: none; background: transparent;
+            color: var(--ink-subtle); font-size: 18px; cursor: pointer; line-height: 1;
+        }
+        .org-modal .om-close:hover { color: var(--accent); }
+        .org-modal .om-body { padding: 22px 28px 8px; }
+        .form-row { display: flex; align-items: center; margin-bottom: 22px; }
+        .form-row > label {
+            width: 140px; flex-shrink: 0; text-align: right; padding-right: 16px;
+            font-size: 14px; color: var(--ink-muted); line-height: 1.6;
+        }
+        .form-row > label .req { color: var(--danger); margin-right: 4px; }
+        .form-row .ctrl { flex: 1; min-width: 0; }
+        .form-row input[type="text"], .form-row input[type="password"] {
+            width: 100%; height: 40px; border: 1px solid #E4E7ED; border-radius: 4px;
+            background: #F5F7FA; color: var(--ink-muted); padding: 0 14px;
+            font-size: 14px; outline: none; font-family: inherit;
+        }
+        .form-row input::placeholder { color: #C0C4CC; }
+        .form-row input:read-only { background: #F5F7FA; }
+        .form-row input:not(:read-only) { background: #fff; }
+        .form-row input:focus { border-color: var(--accent); }
+        .form-row.qr-row { align-items: flex-start; }
+        .form-row.qr-row > label { padding-top: 4px; }
+        .qr-box {
+            display: flex; align-items: center; gap: 16px;
+            border: 1px solid #E4E7ED; border-radius: 4px; background: #F5F7FA; padding: 14px 16px;
+        }
+        .qr-box .qr-img {
+            width: 132px; height: 132px; flex-shrink: 0; padding: 8px;
+            background: #fff; border: 1px solid var(--border); border-radius: 4px; box-sizing: border-box;
+        }
+        .qr-box .qr-img svg { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+        .qr-cap { font-size: 13px; color: var(--ink-muted); line-height: 2; }
+        .qr-cap b { color: var(--ink); }
+        .qr-cap .qr-tip { color: var(--ink-subtle); font-size: 12px; }
+        .org-modal .om-foot {
+            display: flex; justify-content: flex-end; gap: 10px;
+            padding: 14px 28px; border-top: 1px solid var(--border); background: #FAFAFA;
+        }
+
+        /* ===== 右侧功能说明面板 ===== */
+        .func-panel {
+            position: fixed; top: 0; right: 0; bottom: 0; width: 340px; z-index: 890;
+            background: #fff; border-left: 1px solid #e3e6eb; box-shadow: -1px 0 12px rgba(20,30,60,0.04);
+            display: flex; flex-direction: column;
+        }
+        .func-panel .fp-inner { display: flex; flex-direction: column; height: 100%; min-width: 0; }
+        .func-panel .fp-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 15px 14px 13px 18px; border-bottom: 1px solid #f0f1f4; flex-shrink: 0;
+        }
+        .func-panel .fp-title { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 700; color: #1d1d1f; }
+        .func-panel .fp-title::before {
+            content: ''; width: 8px; height: 8px; border-radius: 50%;
+            background: var(--accent); box-shadow: 0 0 0 4px rgba(64,158,255,0.14);
+        }
+        .func-panel .fp-fold-btn {
+            width: 28px; height: 28px; border: 1px solid #e0e0e0; background: #fff;
+            border-radius: 50%; color: #86868b; font-size: 15px; line-height: 1;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+        }
+        .func-panel .fp-fold-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .func-panel .fp-body { flex: 1; overflow-y: auto; padding: 4px 18px 40px; font-size: 13px; color: #555; line-height: 1.9; }
+        .func-panel .fp-body::-webkit-scrollbar { width: 5px; }
+        .func-panel .fp-body::-webkit-scrollbar-thumb { background: #d8dce3; border-radius: 3px; }
+        .func-panel .fp-body h4 { font-size: 14px; font-weight: 600; color: #1d1d1f; margin: 18px 0 6px; }
+        .func-panel .fp-body h4:first-child { margin-top: 12px; }
+        .func-panel .fp-body ul { padding-left: 18px; margin: 0 0 8px; }
+        .func-panel .fp-body li { margin-bottom: 6px; }
+        .func-panel .fp-body strong { color: #333; }
+        .func-panel .fp-open {
+            display: none; position: absolute; top: 0; bottom: 0; left: 0; right: 0;
+            border: none; background: transparent; cursor: pointer;
+            writing-mode: vertical-rl; text-orientation: upright;
+            font-size: 13px; font-weight: 600; letter-spacing: 6px; color: #86868b;
+            align-items: center; justify-content: center; font-family: inherit; transition: all 0.2s;
+        }
+        .func-panel .fp-open:hover { color: var(--accent); background: #fafbfc; }
+        @media (min-width: 1024px) {
+            .main, .breadcrumb { margin-right: 340px; }
+            body.fp-collapsed .main, body.fp-collapsed .breadcrumb { margin-right: 40px; }
+            body.fp-collapsed .func-panel { width: 40px; }
+            body.fp-collapsed .fp-inner { display: none; }
+            body.fp-collapsed .fp-open { display: flex; }
+        }
+        @media (max-width: 1023.98px) {
+            .func-panel { display: none; }
+            .main, .breadcrumb { margin-right: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 面包屑 -->
+    <div class="breadcrumb">
+        <span class="crumb-tag"><a href="../AI创作和研学报告.html">首页</a> › 核验机构管理</span>
+    </div>
+
+    <!-- 主内容 -->
+    <div class="main">
+        <div class="toolbar">
+            <button class="btn btn-primary" onclick="openAdd()">＋ 新增</button>
+        </div>
+
+        <div class="table-wrap">
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th class="col-idx">序号</th>
+                            <th>机构名称</th>
+                            <th>创建时间</th>
+                            <th>修改时间</th>
+                            <th class="col-ops">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orgBody"></tbody>
+                </table>
+            </div>
+        </div>
+        <div class="pager">
+            <span class="total">共 <strong id="totalCount">0</strong> 条</span>
+            <span class="page-num">1</span>
+            <select><option>20条/页</option><option>50条/页</option><option>100条/页</option></select>
+        </div>
+    </div>
+
+    <!-- ===== 机构信息弹窗（查看 / 编辑 / 新增） ===== -->
+    <div class="modal-mask" id="orgMask" onclick="if (event.target === this) closeModal();">
+        <div class="org-modal" role="dialog" aria-label="机构信息">
+            <div class="om-head">
+                <span class="om-title" id="omTitle">机构信息</span>
+                <button class="om-close" onclick="closeModal()" title="关闭">✕</button>
+            </div>
+            <div class="om-body">
+                <div class="form-row">
+                    <label><span class="req">*</span>机构名称</label>
+                    <div class="ctrl"><input type="text" id="fName" placeholder="请输入机构名称" maxlength="40"></div>
+                </div>
+                <div class="form-row">
+                    <label><span class="req">*</span>核验小程序<br>登录账号</label>
+                    <div class="ctrl"><input type="text" id="fAccount" placeholder="请输入核验小程序登录账号" maxlength="40"></div>
+                </div>
+                <div class="form-row">
+                    <label><span class="req">*</span>核验小程序<br>登录密码</label>
+                    <div class="ctrl"><input type="text" id="fPassword" placeholder="请输入核验小程序登录密码" maxlength="40"></div>
+                </div>
+                <div class="form-row qr-row">
+                    <label>机构二维码</label>
+                    <div class="ctrl">
+                        <div class="qr-box">
+                            <div class="qr-img">
+                                <svg viewBox="0 0 25 25" shape-rendering="crispEdges">
+                                    <rect width="25" height="25" fill="#fff"/>
+                                    <rect x="0" y="0" width="7" height="7" fill="#1d1d1f"/>
+                                    <rect x="1" y="1" width="5" height="5" fill="#fff"/>
+                                    <rect x="2" y="2" width="3" height="3" fill="#1d1d1f"/>
+                                    <rect x="18" y="0" width="7" height="7" fill="#1d1d1f"/>
+                                    <rect x="19" y="1" width="5" height="5" fill="#fff"/>
+                                    <rect x="20" y="2" width="3" height="3" fill="#1d1d1f"/>
+                                    <rect x="0" y="18" width="7" height="7" fill="#1d1d1f"/>
+                                    <rect x="1" y="19" width="5" height="5" fill="#fff"/>
+                                    <rect x="2" y="20" width="3" height="3" fill="#1d1d1f"/>
+                                    <path fill="#1d1d1f" d="M9 0h1v2H9zM11 0h2v1h-2zM12 1h1v2h-1zM14 1h1v1h-1zM9 3h2v1H9zM12 3h2v1h-2zM9 5h1v2H9zM11 5h3v1h-3zM10 7h1v1h-1zM13 7h2v1h-2zM0 9h2v1H0zM3 9h1v2H3zM5 9h2v1H5zM8 9h1v1H8zM10 9h2v2h-2zM13 9h1v1h-1zM15 9h2v1h-2zM18 9h1v2h-1zM20 9h2v1h-2zM23 9h2v1h-2zM1 11h1v2H1zM4 11h1v1H4zM6 11h2v1H6zM9 11h1v1H9zM12 11h1v2h-1zM15 11h1v1h-1zM17 11h2v1h-2zM21 11h1v1h-1zM23 11h2v2h-2zM0 13h1v1H0zM3 13h2v1H3zM6 13h1v2H6zM9 13h1v1H9zM14 13h2v1h-2zM18 13h1v1h-1zM21 13h1v1h-1zM24 13h1v1h-1zM1 15h1v1H1zM4 15h1v1H4zM7 15h1v1H7zM9 15h2v1H9zM12 15h1v1h-1zM15 15h1v1h-1zM17 15h1v1h-1zM19 15h2v1h-2zM22 15h1v1h-1zM0 16h2v1H0zM5 16h1v1H5zM11 16h1v1h-1zM14 16h1v1h-1zM16 16h1v1h-1zM20 16h1v1h-1zM23 16h1v1h-1zM9 18h1v1H9zM11 18h2v1h-2zM14 18h1v1h-1zM16 18h1v1h-1zM19 18h1v1h-1zM21 18h2v1h-2zM10 20h1v1h-1zM13 20h1v1h-1zM15 20h1v2h-1zM18 20h1v1h-1zM21 20h1v1h-1zM23 20h2v1h-2zM9 22h1v1H9zM12 22h1v1h-1zM14 22h1v1h-1zM17 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM10 24h2v1h-2zM13 24h1v1h-1zM16 24h2v1h-2zM19 24h1v1h-1z"/>
+                                </svg>
+                            </div>
+                            <div class="qr-cap">
+                                机构：<b id="qrAgency">—</b><br>
+                                <span class="qr-tip">用户扫码后绑定该机构，推广课程产生的订单计入分销收益</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="om-foot">
+                <button class="btn btn-plain" id="omCancel" onclick="closeModal()">关闭</button>
+                <button class="btn btn-primary" id="omSave" style="display:none;" onclick="saveOrg()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 右侧功能说明面板 ===== -->
+    <aside class="func-panel">
+        <div class="fp-inner">
+            <div class="fp-header">
+                <span class="fp-title">功能说明</span>
+                <button class="fp-fold-btn" onclick="toggleFuncPanel()" title="收起功能说明">›</button>
+            </div>
+            <div class="fp-body">
+                <h4>一、查看</h4>
+                <ul>
+                    <li>浮层内新增<strong>机构二维码</strong>：展示该机构二维码与机构名称，用户扫码后绑定该机构，推广课程产生的订单计入分销收益。</li>
+                </ul>
+            </div>
+        </div>
+        <button class="fp-open" onclick="toggleFuncPanel()" title="展开功能说明">功能说明‹</button>
+    </aside>
+
+    <script>
+        /* ===== 模拟数据 ===== */
+        var orgData = [
+            { id: 1, name: '内测版', account: '内测版', password: '', createTime: '2026-07-08 10:34:47', updateTime: '2026-09-15 10:15:19' },
+            { id: 2, name: '尚古',   account: 'shanggu', password: '', createTime: '2026-07-06 21:53:25', updateTime: '2026-09-15 10:13:28' },
+            { id: 3, name: '杜甫',   account: 'dufu',    password: '', createTime: '2026-03-25 15:37:22', updateTime: '2026-08-20 14:15:41' }
+        ];
+        var modalMode = 'view';   // view | edit | add
+        var editingId = null;
+
+        function pad(n) { return (n < 10 ? '0' : '') + n; }
+        function nowStr() {
+            var d = new Date();
+            return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
+                + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+        }
+        function findOrg(id) {
+            for (var i = 0; i < orgData.length; i++) { if (orgData[i].id === id) return orgData[i]; }
+            return null;
+        }
+        function esc(s) {
+            return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        /* ===== 渲染列表 ===== */
+        function render() {
+            var html = '';
+            if (!orgData.length) {
+                html = '<tr><td colspan="5" class="empty-row">暂无机构数据</td></tr>';
+            } else {
+                orgData.forEach(function (o, i) {
+                    html += '<tr>'
+                        + '<td>' + (i + 1) + '</td>'
+                        + '<td>' + esc(o.name) + '</td>'
+                        + '<td>' + esc(o.createTime) + '</td>'
+                        + '<td>' + esc(o.updateTime) + '</td>'
+                        + '<td>'
+                        + '<a class="op-btn op-view" onclick="openView(' + o.id + ')">查看</a>'
+                        + '<a class="op-btn op-edit" onclick="openEdit(' + o.id + ')">编辑</a>'
+                        + '<a class="op-btn op-del" onclick="delOrg(' + o.id + ')">删除</a>'
+                        + '</td></tr>';
+                });
+            }
+            document.getElementById('orgBody').innerHTML = html;
+            document.getElementById('totalCount').textContent = orgData.length;
+        }
+
+        /* ===== 弹窗：查看 / 编辑 / 新增 ===== */
+        function openModal(mode, id) {
+            modalMode = mode;
+            editingId = id;
+            var o = (id != null) ? findOrg(id) : null;
+            document.getElementById('omTitle').textContent = mode === 'view' ? '机构信息' : (mode === 'add' ? '新增机构' : '编辑机构');
+            document.getElementById('fName').value = o ? o.name : '';
+            document.getElementById('fAccount').value = o ? o.account : '';
+            document.getElementById('fPassword').value = o ? o.password : '';
+            document.getElementById('qrAgency').textContent = o ? o.name : '—';
+            var readOnly = (mode === 'view');
+            document.getElementById('fName').readOnly = readOnly;
+            document.getElementById('fAccount').readOnly = readOnly;
+            document.getElementById('fPassword').readOnly = readOnly;
+            document.getElementById('omCancel').textContent = readOnly ? '关闭' : '取消';
+            document.getElementById('omSave').style.display = readOnly ? 'none' : 'inline-block';
+            document.getElementById('orgMask').classList.add('show');
+        }
+        function openView(id) { openModal('view', id); }
+        function openEdit(id) { openModal('edit', id); }
+        function openAdd() { openModal('add', null); }
+        function closeModal() { document.getElementById('orgMask').classList.remove('show'); }
+
+        function saveOrg() {
+            var name = document.getElementById('fName').value.trim();
+            var account = document.getElementById('fAccount').value.trim();
+            var password = document.getElementById('fPassword').value.trim();
+            if (!name) { alert('请输入机构名称'); return; }
+            if (!account) { alert('请输入核验小程序登录账号'); return; }
+            if (!password) { alert('请输入核验小程序登录密码'); return; }
+            if (modalMode === 'add') {
+                var maxId = 0;
+                orgData.forEach(function (o) { if (o.id > maxId) maxId = o.id; });
+                orgData.push({ id: maxId + 1, name: name, account: account, password: password, createTime: nowStr(), updateTime: nowStr() });
+            } else {
+                var o = findOrg(editingId);
+                if (!o) return;
+                o.name = name; o.account = account; o.password = password; o.updateTime = nowStr();
+            }
+            closeModal();
+            render();
+            alert('✅ 机构信息已保存');
+        }
+
+        function delOrg(id) {
+            var o = findOrg(id);
+            if (!o) return;
+            if (!confirm('确定删除机构「' + o.name + '」吗？删除后不可恢复。')) return;
+            for (var i = 0; i < orgData.length; i++) {
+                if (orgData[i].id === id) { orgData.splice(i, 1); break; }
+            }
+            render();
+        }
+
+        /* ── 右侧功能说明面板：收起 / 展开 ── */
+        function toggleFuncPanel() { document.body.classList.toggle('fp-collapsed'); }
+
+        render();
+    </script>
+    <script src="asset/admin-sidebar.js"></script>
+</body>
+</html>

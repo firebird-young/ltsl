@@ -199,6 +199,79 @@
         }
         .quick-actions .qa-btn.secondary { background: #fff; color: #0066FF; border: 1px solid #0066FF; }
 
+        /* ===== 已绑定机构 ===== */
+        .org-section {
+            background: #fff; border-radius: 12px; margin: 12px 16px; padding: 14px 16px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+        }
+        .org-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+        .org-header .oh-title { font-size: 14px; font-weight: 600; color: #333; }
+        .org-bind-btn {
+            font-size: 12px; color: #0066FF; background: #E8F1FF; border: none;
+            border-radius: 9999px; padding: 5px 12px; cursor: pointer;
+        }
+        .org-bind-btn:active { opacity: 0.85; }
+        .org-list .org-item { display: flex; align-items: center; padding: 12px 0; border-bottom: 1px solid #f5f5f5; }
+        .org-list .org-item:last-child { border-bottom: none; }
+        .org-item .org-icon {
+            width: 36px; height: 36px; border-radius: 50%; background: #FFF4E8;
+            display: flex; align-items: center; justify-content: center; font-size: 16px;
+            flex-shrink: 0; margin-right: 12px;
+        }
+        .org-item .org-name { flex: 1; min-width: 0; font-size: 14px; font-weight: 500; color: #333; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .org-item .org-unbind-btn {
+            font-size: 12px; color: #ff3b30; background: #FFF0F0; border: none;
+            border-radius: 9999px; padding: 5px 12px; cursor: pointer; flex-shrink: 0; margin-left: 8px;
+        }
+        .org-item .org-unbind-btn:active { opacity: 0.85; }
+        .org-empty { font-size: 13px; color: #bbb; text-align: center; padding: 18px 0; display: none; }
+
+        /* ===== 扫码绑定弹窗 ===== */
+        .scan-mask {
+            position: fixed; inset: 0; z-index: 900; background: rgba(0,0,0,0.62);
+            display: none; align-items: center; justify-content: center;
+        }
+        .scan-mask.show { display: flex; }
+        .scan-panel {
+            width: 300px; background: #1c1c1e; border-radius: 16px; padding: 22px 20px 18px;
+            color: #fff; text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+        }
+        .scan-panel .scan-title { font-size: 15px; font-weight: 600; margin-bottom: 16px; }
+        .scan-frame {
+            width: 200px; height: 200px; margin: 0 auto; border-radius: 12px;
+            background: #2a2a2c; position: relative; overflow: hidden; cursor: pointer;
+        }
+        .scan-frame .corner { position: absolute; width: 22px; height: 22px; }
+        .scan-frame .corner::before, .scan-frame .corner::after { content: ''; position: absolute; background: #34c759; }
+        .scan-frame .corner::before { width: 22px; height: 3px; }
+        .scan-frame .corner::after  { width: 3px; height: 22px; }
+        .scan-frame .corner.tl { top: 8px; left: 8px; }
+        .scan-frame .corner.tr { top: 8px; right: 8px; transform: scaleX(-1); }
+        .scan-frame .corner.bl { bottom: 8px; left: 8px; transform: scaleY(-1); }
+        .scan-frame .corner.br { bottom: 8px; right: 8px; transform: scale(-1); }
+        .scan-frame .scan-line {
+            position: absolute; left: 10px; right: 10px; height: 2px;
+            background: linear-gradient(90deg, rgba(52,199,89,0), #34c759, rgba(52,199,89,0));
+            animation: scanmove 2.2s ease-in-out infinite;
+        }
+        @keyframes scanmove { 0%,100% { top: 14px; } 50% { top: calc(100% - 16px); } }
+        .scan-frame .scan-icon { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 40px; opacity: 0.5; }
+        .scan-panel .scan-tip { font-size: 12px; color: #aaa; margin: 14px 0 16px; line-height: 1.7; }
+        .scan-panel .scan-cancel {
+            width: 100%; height: 40px; border: 1px solid #48484a; background: transparent;
+            color: #fff; font-size: 14px; border-radius: 10px; cursor: pointer;
+        }
+        .scan-panel .scan-cancel:active { background: #2c2c2e; }
+
+        /* ===== 轻提示 toast ===== */
+        .mock-toast {
+            position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%) translateY(16px);
+            background: rgba(20,30,60,0.92); color: #fff; font-size: 13px;
+            padding: 10px 18px; border-radius: 9999px; opacity: 0; pointer-events: none;
+            transition: all 0.25s; z-index: 960; max-width: 82vw;
+        }
+        .mock-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
         /* ===== 最近收益 ===== */
         .recent-section {
             background: #fff; border-radius: 12px; margin: 12px 16px 16px; padding: 14px 16px;
@@ -383,6 +456,22 @@
                     <button class="qa-btn secondary" onclick="goWithdraw()">🏦 提现管理</button>
                 </div>
 
+                <!-- 已绑定机构 -->
+                <div class="org-section">
+                    <div class="org-header">
+                        <div class="oh-title">🏢 已绑定机构</div>
+                        <button class="org-bind-btn" onclick="openScan()">＋ 绑定</button>
+                    </div>
+                    <div class="org-list" id="orgList">
+                        <div class="org-item">
+                            <div class="org-icon">🏛️</div>
+                            <div class="org-name">成都尚古志文化旅游有限公司</div>
+                            <button class="org-unbind-btn" onclick="unbindOrg(this)">解绑</button>
+                        </div>
+                    </div>
+                    <div class="org-empty" id="orgEmpty">暂未绑定机构，点击右上角「＋ 绑定」扫码添加</div>
+                </div>
+
                 <!-- 最近收益 -->
                 <div class="recent-section">
                     <div class="recent-header">
@@ -470,12 +559,18 @@
                 <li><strong>记账明细</strong>：查看所有佣金收入与提现记录；</li>
                 <li><strong>提现账户管理</strong>：管理微信提现账户、查看授权状态与打款记录。</li>
             </ul>
-            <h4>五、收益列表</h4>
+            <h4>五、已绑定机构</h4>
+            <ul>
+                <li>展示分销员已绑定的推广机构（每行一条，含机构名称与「解绑」按钮）；绑定机构后，该机构下单的订单会计入分销员的推广收益；</li>
+                <li><strong>解绑</strong>：点击后二次确认，确认即解除绑定并提示；解绑后该机构下单订单不再计入推广收益；列表为空时展示「暂未绑定机构」提示；</li>
+                <li><strong>绑定</strong>：点击右上角「＋ 绑定」弹出<strong>扫码</strong>界面，将机构二维码放入取景框内即可自动绑定（原型中点击取景框模拟识别成功）；</li>
+            </ul>
+            <h4>六、收益列表</h4>
             <ul>
                 <li>展示最近收益记录（来源订单、时间、金额、状态），最近的最多5条记录，没有则展示“暂无收益记录”；</li>
                 <li>状态：已到账（已结算订单计提的佣金，绿）/ 待结算（未达结算条件的预计佣金，橙）/ 已作废（订单退款或未达结算条件，该笔预计佣金作废，灰，不计入收益）；</li>
             </ul>
-            <h4>六、常见问题</h4>
+            <h4>七、常见问题</h4>
             <ul>
                 <li>页面头部用户信息行右侧提供<strong>「常见问题说明」</strong>入口，点击后新开页面，展示后台配置的富文本说明；</li>
                 <li>内容由后台富文本编辑器统一维护，修改后即时生效，无需小程序发版。</li>
@@ -490,6 +585,46 @@
     function goWithdraw() { window.location.href = '分销提现.html'; }
     /* ── 常见问题：新开页面展示后台配置的富文本说明 ── */
     function goFaq() { window.location.href = '常见问题.html'; }
+
+    /* ── 已绑定机构：解绑 / 扫码绑定 ── */
+    function unbindOrg(btn) {
+        if (!confirm('确认解绑该机构？解绑后该机构订单不再发放机构补贴推广收益。')) return;
+        var item = btn.closest('.org-item');
+        if (item) item.remove();
+        toggleOrgEmpty();
+        showToast('已解绑机构');
+    }
+    function toggleOrgEmpty() {
+        var has = document.querySelector('#orgList .org-item');
+        document.getElementById('orgEmpty').style.display = has ? 'none' : 'block';
+    }
+    function openScan() { document.getElementById('scanMask').classList.add('show'); }
+    function closeScan() { document.getElementById('scanMask').classList.remove('show'); }
+    /* 模拟扫码识别成功：重新绑回示例机构（原型演示用，实际由小程序扫一扫完成） */
+    function scanDone() {
+        closeScan();
+        var list = document.getElementById('orgList');
+        if (!list.querySelector('.org-item')) {
+            var div = document.createElement('div');
+            div.className = 'org-item';
+            div.innerHTML = '<div class="org-icon">🏛️</div>'
+                + '<div class="org-name">成都尚古志文化旅游有限公司</div>'
+                + '<button class="org-unbind-btn" onclick="unbindOrg(this)">解绑</button>';
+            list.appendChild(div);
+        }
+        toggleOrgEmpty();
+        showToast('扫码识别成功，已绑定机构');
+    }
+    /* ── 轻提示 ── */
+    var toastTimer = null;
+    function showToast(msg) {
+        var t = document.getElementById('mockToast');
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+    }
     /* ── 右侧功能说明面板：收起 / 展开 ── */
     function toggleFuncPanel() {
         document.body.classList.toggle('fp-collapsed');
@@ -506,6 +641,20 @@
         if (dateEl) dateEl.textContent = (d.getMonth() + 1) + '月' + d.getDate() + '日 星期' + w[d.getDay()];
     })();
 </script>
+<!-- 绑定机构：扫码弹窗（点击取景框模拟识别成功） -->
+<div class="scan-mask" id="scanMask" onclick="if (event.target === this) closeScan();">
+    <div class="scan-panel">
+        <div class="scan-title">扫码绑定机构</div>
+        <div class="scan-frame" onclick="scanDone()" title="点击取景框模拟扫码识别成功">
+            <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+            <div class="scan-line"></div>
+            <div class="scan-icon">🔍</div>
+        </div>
+        <div class="scan-tip">将机构二维码放入取景框内，即可自动绑定<br>点击取景框可模拟扫码识别成功</div>
+        <button class="scan-cancel" onclick="closeScan()">取消</button>
+    </div>
+</div>
+<div class="mock-toast" id="mockToast"></div>
 <script src="asset/admin-sidebar.js"></script>
 </body>
 </html>

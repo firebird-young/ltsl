@@ -53,6 +53,37 @@
         .filter-bar .fb-btn.plain { background: #fff; color: #555; border: 1px solid #e0e0e0; }
         .filter-bar .fb-btn.plain:hover { color: #0066cc; border-color: #0066cc; }
 
+        /* ===== 机构多选下拉 ===== */
+        .filter-bar .multi-select { position: relative; }
+        .filter-bar .multi-select .ms-input {
+            width: 230px; height: 38px; padding: 0 28px 0 16px; border: 1px solid #e0e0e0; border-radius: 9999px;
+            font-size: 13px; color: #333; background: #fff; line-height: 36px; cursor: pointer;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            transition: border-color 0.2s, box-shadow 0.2s; user-select: none;
+        }
+        .filter-bar .multi-select .ms-input:hover { border-color: #b8c2d0; }
+        .filter-bar .multi-select.open .ms-input { border-color: #0066cc; box-shadow: 0 0 0 2px rgba(0,102,204,0.08); }
+        .filter-bar .multi-select .ms-arrow {
+            position: absolute; right: 14px; top: 0; height: 38px; line-height: 38px;
+            font-size: 10px; color: #999; transition: transform 0.2s; pointer-events: none;
+        }
+        .filter-bar .multi-select.open .ms-arrow { transform: rotate(180deg); }
+        .filter-bar .multi-select .ms-panel {
+            display: none; position: absolute; top: 44px; left: 0; z-index: 60; min-width: 240px;
+            background: #fff; border: 1px solid #e3e6eb; border-radius: 12px; padding: 6px 0;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.12); max-height: 240px; overflow-y: auto;
+        }
+        .filter-bar .multi-select.open .ms-panel { display: block; }
+        .filter-bar .multi-select .ms-option {
+            display: flex; align-items: center; gap: 8px; padding: 7px 14px;
+            font-size: 13px; color: #333; cursor: pointer; white-space: nowrap;
+        }
+        .filter-bar .multi-select .ms-option:hover { background: #F5F8FF; }
+        .filter-bar .multi-select .ms-option input[type="checkbox"] {
+            width: 14px; height: 14px; margin: 0; border-radius: 3px;
+            accent-color: #0066cc; cursor: pointer; flex: 0 0 auto;
+        }
+
         /* 表格 */
         .table-wrap {
             background: #fff; border-radius: 18px; overflow-x: auto; box-shadow: 0 0 0 1px rgba(0,0,0,0.06);
@@ -183,6 +214,19 @@
             <option value="active">活跃</option>
             <option value="sleep">沉睡</option>
         </select>
+        <div class="multi-select" id="msAgency">
+            <div class="ms-input" onclick="toggleMulti('msAgency')">
+                <span id="msAgencyText">全部机构</span>
+                <span class="ms-arrow">▾</span>
+            </div>
+            <div class="ms-panel">
+                <label class="ms-option"><input type="checkbox" value="成都尚古志文化旅游有限公司" onchange="syncMulti('msAgency'); doSearch()">成都尚古志文化旅游有限公司</label>
+                <label class="ms-option"><input type="checkbox" value="诗界教育" onchange="syncMulti('msAgency'); doSearch()">诗界教育</label>
+                <label class="ms-option"><input type="checkbox" value="离泰文化" onchange="syncMulti('msAgency'); doSearch()">离泰文化</label>
+                <label class="ms-option"><input type="checkbox" value="杜甫草堂" onchange="syncMulti('msAgency'); doSearch()">杜甫草堂</label>
+                <label class="ms-option"><input type="checkbox" value="__none__" onchange="syncMulti('msAgency'); doSearch()">未绑定机构</label>
+            </div>
+        </div>
         <button class="fb-btn primary" onclick="doSearch()">搜索</button>
         <button class="fb-btn plain" onclick="resetFilter()">重置</button>
     </div>
@@ -212,12 +256,12 @@
 
 <script>
     var distData = [
-        { name: '王小明', phone: '13812345678', level: '金牌分销员', levelTag: 'Lv.3', orders: 9, orderAmount: 1723.33, commission: 258.50, withdrawn: 172.50, pending: 0.00, rate: '15%', balance: 86.00, monthNew: true, monthActive: true },
-        { name: '李大力', phone: '18698765432', level: '银牌分销员', levelTag: 'Lv.2', orders: 6, orderAmount: 1130.00, commission: 169.50, withdrawn: 102.30, pending: 0.00, rate: '15%', balance: 67.20, monthNew: false, monthActive: true },
-        { name: '张小红', phone: '13655667788', level: '金牌分销员', levelTag: 'Lv.3', orders: 4, orderAmount: 1120.00, commission: 168.00, withdrawn: 0.00, pending: 88.00, rate: '15%', balance: 880.00, monthNew: true, monthActive: true },
-        { name: '赵思远', phone: '15099887766', level: '铜牌分销员', levelTag: 'Lv.1', orders: 2, orderAmount: 373.33, commission: 56.00, withdrawn: 0.00, pending: 0.00, rate: '15%', balance: 0.00, monthNew: false, monthActive: false },
-        { name: '刘佳', phone: '17712340987', level: '银牌分销员', levelTag: 'Lv.2', orders: 5, orderAmount: 890.00, commission: 133.50, withdrawn: 120.00, pending: 13.50, rate: '15%', balance: 0.00, monthNew: false, monthActive: true },
-        { name: '陈伟', phone: '18856781234', level: '铜牌分销员', levelTag: 'Lv.1', orders: 1, orderAmount: 150.00, commission: 22.50, withdrawn: 0.00, pending: 22.50, rate: '15%', balance: 22.50, monthNew: true, monthActive: false },
+        { name: '王小明', phone: '13812345678', level: '金牌分销员', levelTag: 'Lv.3', orders: 9, orderAmount: 1723.33, commission: 258.50, withdrawn: 172.50, pending: 0.00, rate: '15%', balance: 86.00, monthNew: true, monthActive: true, agencies: ['成都尚古志文化旅游有限公司', '诗界教育'] },
+        { name: '李大力', phone: '18698765432', level: '银牌分销员', levelTag: 'Lv.2', orders: 6, orderAmount: 1130.00, commission: 169.50, withdrawn: 102.30, pending: 0.00, rate: '15%', balance: 67.20, monthNew: false, monthActive: true, agencies: ['诗界教育', '离泰文化'] },
+        { name: '张小红', phone: '13655667788', level: '金牌分销员', levelTag: 'Lv.3', orders: 4, orderAmount: 1120.00, commission: 168.00, withdrawn: 0.00, pending: 88.00, rate: '15%', balance: 880.00, monthNew: true, monthActive: true, agencies: ['杜甫草堂'] },
+        { name: '赵思远', phone: '15099887766', level: '铜牌分销员', levelTag: 'Lv.1', orders: 2, orderAmount: 373.33, commission: 56.00, withdrawn: 0.00, pending: 0.00, rate: '15%', balance: 0.00, monthNew: false, monthActive: false, agencies: ['成都尚古志文化旅游有限公司'] },
+        { name: '刘佳', phone: '17712340987', level: '银牌分销员', levelTag: 'Lv.2', orders: 5, orderAmount: 890.00, commission: 133.50, withdrawn: 120.00, pending: 13.50, rate: '15%', balance: 0.00, monthNew: false, monthActive: true, agencies: ['诗界教育'] },
+        { name: '陈伟', phone: '18856781234', level: '铜牌分销员', levelTag: 'Lv.1', orders: 1, orderAmount: 150.00, commission: 22.50, withdrawn: 0.00, pending: 22.50, rate: '15%', balance: 22.50, monthNew: true, monthActive: false, agencies: [] },
     ];
 
     var page = 1, pageSize = 8;
@@ -230,18 +274,59 @@
         document.getElementById('searchName').value = '';
         document.getElementById('searchAccount').value = '';
         document.getElementById('statusFilter').value = '';
+        clearMulti('msAgency');
         doSearch();
+    }
+
+    /* ── 机构多选下拉 ── */
+    function toggleMulti(id) {
+        var el = document.getElementById(id);
+        var willOpen = !el.classList.contains('open');
+        closeAllMulti();
+        if (willOpen) el.classList.add('open');
+    }
+    function closeAllMulti() {
+        document.querySelectorAll('.multi-select').forEach(function(el) { el.classList.remove('open'); });
+    }
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.multi-select')) closeAllMulti();
+    });
+    function getMultiValues(id) {
+        return Array.prototype.slice.call(document.querySelectorAll('#' + id + ' .ms-option input:checked'))
+            .map(function(i) { return i.value; });
+    }
+    function syncMulti(id) {
+        var labels = Array.prototype.slice.call(document.querySelectorAll('#' + id + ' .ms-option input:checked'))
+            .map(function(i) { return i.parentNode.textContent.trim(); });
+        var textEl = document.getElementById(id + 'Text');
+        if (labels.length === 0) {
+            textEl.textContent = '全部机构';
+        } else if (labels.length <= 2) {
+            textEl.textContent = labels.join('、');
+        } else {
+            textEl.textContent = '已选 ' + labels.length + ' 项';
+        }
+        textEl.title = labels.join('、');
+    }
+    function clearMulti(id) {
+        document.querySelectorAll('#' + id + ' .ms-option input').forEach(function(i) { i.checked = false; });
+        syncMulti(id);
     }
 
     function render() {
         var kwName = document.getElementById('searchName').value.trim().toLowerCase();
         var kwAcc = document.getElementById('searchAccount').value.trim().toLowerCase();
         var status = document.getElementById('statusFilter').value;
+        var agencies = getMultiValues('msAgency');
         var filtered = distData.filter(function(d) {
             var okName = kwName === '' || d.name.toLowerCase().indexOf(kwName) !== -1;
             var okAcc = kwAcc === '' || d.phone.indexOf(kwAcc) !== -1;
             var okStatus = status === '' || (status === 'active' ? d.monthActive : !d.monthActive);
-            return okName && okAcc && okStatus;
+            // 机构多选：未勾选时不过滤；勾选后命中任一已绑定机构即可，勾选「未绑定机构」可筛出无机构分销员
+            var okAgency = agencies.length === 0 || agencies.some(function(a) {
+                return a === '__none__' ? (d.agencies || []).length === 0 : (d.agencies || []).indexOf(a) !== -1;
+            });
+            return okName && okAcc && okStatus && okAgency;
         });
 
         // 统计
@@ -313,7 +398,8 @@
             <ul>
                 <li><strong>分销员姓名</strong>与<strong>分销员账号</strong>分为两个独立输入框，均实时模糊查询，输入即过滤，条件相互叠加；</li>
                 <li><strong>状态</strong>下拉可选全部状态 / 活跃 / 沉睡，与姓名、账号条件叠加生效；</li>
-                <li><strong>搜索 / 重置</strong>：输入框已实时过滤，点「搜索」再次应用当前条件；点「重置」一键清空姓名、账号并恢复全部状态；</li>
+                <li><strong>机构为多选下拉</strong>：可勾选多个机构（如「成都尚古志文化旅游有限公司 + 诗界教育」），分销员绑定的机构命中任一勾选项即展示；勾选「<strong>未绑定机构</strong>」可筛出未绑定任何机构的分销员，未勾选时不过滤；</li>
+                <li><strong>搜索 / 重置</strong>：输入框已实时过滤，点「搜索」再次应用当前条件；点「重置」一键清空姓名、账号、恢复全部状态并清空机构勾选；</li>
                 <li>统计卡片基于全量数据统计，不随筛选条件变化。</li>
             </ul>
             <h4>三、分销员列表</h4>

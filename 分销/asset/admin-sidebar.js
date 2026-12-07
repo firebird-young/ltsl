@@ -37,7 +37,9 @@
                 { name: '分销员管理',   href: '分销员管理.html' },
                 { name: '分销员详情',   href: '分销员详情.html' },
                 { name: '分销等级管理', href: '分销等级管理.html' },
-                { name: 'banner管理',   href: 'banner管理.html' }
+                { name: 'banner管理',   href: 'banner管理.html' },
+                { name: '课程管理_v2',  href: '课程管理_v2.html' },
+                { name: '核验机构管理', href: '核验机构管理.html' }
             ]
         }
     ];

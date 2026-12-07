@@ -58,7 +58,7 @@
         .table-wrap {
             background: #fff; border-radius: 18px; overflow-x: auto; box-shadow: 0 0 0 1px rgba(0,0,0,0.06);
         }
-        table { width: 100%; border-collapse: collapse; min-width: 1040px; }
+        table { width: 100%; border-collapse: collapse; min-width: 1540px; }
         thead th {
             font-size: 12px; font-weight: 600; color: #86868b; text-align: left;
             padding: 14px 16px; border-bottom: 1px solid #f0f1f4; background: #fafafc;
@@ -186,6 +186,24 @@
     </div>
 
     <div class="section-title">
+        <span>🏛️ 所属机构</span>
+        <span style="font-size:12px;color:#999;" id="orgCount">共 0 家</span>
+    </div>
+    <div class="table-wrap" style="margin-bottom:20px;">
+        <table style="min-width:640px;">
+            <thead>
+                <tr>
+                    <th style="width:70px;">序号</th>
+                    <th>机构名称</th>
+                    <th>绑定时间</th>
+                    <th style="width:110px;">状态</th>
+                </tr>
+            </thead>
+            <tbody id="orgTableBody"></tbody>
+        </table>
+    </div>
+
+    <div class="section-title">
         <span>📋 分销订单</span>
         <span style="font-size:12px;color:#999;" id="orderCount">共 0 笔</span>
     </div>
@@ -195,10 +213,15 @@
                 <tr>
                     <th>订单编号</th>
                     <th>订单名称</th>
+                    <th>分销产品类型</th>
                     <th>订单金额</th>
                     <th>下单人账号</th>
                     <th>分佣比例</th>
                     <th>佣金</th>
+                    <th>所属机构</th>
+                    <th>机构额外提成比例</th>
+                    <th>额外提成金额</th>
+                    <th>总佣金</th>
                     <th>下单时间</th>
                     <th>结算时间</th>
                     <th>状态</th>
@@ -211,15 +234,30 @@
 
 <script>
     var allOrders = [
-        { id: 'YX20260602001', name: '盆景美学·指尖山水', amount: 373.33, phone: '13812345678', distributor: '王小明', buyerPhone: '13900001111', rate: '15%', commission: 56.00, time: '2026-06-02 10:30', settleTime: '2026-06-02 23:00', status: 'done' },
-        { id: 'YX20260601002', name: '诗界无心·草堂寻心', amount: 200.00, phone: '13812345678', distributor: '王小明', buyerPhone: '13900002222', rate: '15%', commission: 30.00, time: '2026-06-01 14:20', settleTime: '2026-06-01 23:00', status: 'done' },
-        { id: 'YX20260530003', name: '搭建小茅屋', amount: 150.00, phone: '18698765432', distributor: '李大力', buyerPhone: '15811113333', rate: '15%', commission: 22.50, time: '2026-05-30 09:15', settleTime: null, status: 'pending' },
-        { id: 'YX20260522004', name: '自然探索营', amount: 298.00, phone: '18698765432', distributor: '李大力', buyerPhone: '13722224444', rate: '15%', commission: 44.70, time: '2026-05-22 08:30', settleTime: '2026-05-22 23:00', status: 'done' },
-        { id: 'YX20260520005', name: '我为杜甫建茅屋', amount: 586.67, phone: '13655667788', distributor: '张小红', buyerPhone: '13533335555', rate: '15%', commission: 88.00, time: '2026-05-20 16:00', settleTime: '2026-05-20 23:00', status: 'done' },
-        { id: 'YX20260518006', name: '盆景美学·指尖山水', amount: 373.33, phone: '15099887766', distributor: '赵思远', buyerPhone: '15944446666', rate: '15%', commission: 56.00, time: '2026-05-18 11:20', settleTime: null, status: 'refund' },
-        { id: 'YX20260515007', name: '诗界无心·草堂寻心', amount: 200.00, phone: '17712340987', distributor: '刘佳', buyerPhone: '13655557777', rate: '15%', commission: 30.00, time: '2026-05-15 09:00', settleTime: '2026-05-15 23:00', status: 'done' },
-        { id: 'YX20260512008', name: '搭建小茅屋', amount: 150.00, phone: '18856781234', distributor: '陈伟', buyerPhone: '13166668888', rate: '15%', commission: 22.50, time: '2026-05-12 14:30', settleTime: null, status: 'pending' },
+        { id: 'YX20260602001', name: '盆景美学·指尖山水', type: 'course', amount: 373.33, phone: '13812345678', distributor: '王小明', buyerPhone: '13900001111', rate: '15%', commission: 56.00, agency: '成都尚古志文化旅游有限公司', extraRate: '5%', extraAmt: 18.67, time: '2026-06-02 10:30', settleTime: '2026-06-02 23:00', status: 'done' },
+        { id: 'YX20260601002', name: '诗界无心·草堂寻心', type: 'course', amount: 200.00, phone: '13812345678', distributor: '王小明', buyerPhone: '13900002222', rate: '15%', commission: 30.00, agency: '成都尚古志文化旅游有限公司', extraRate: '5%', extraAmt: 10.00, time: '2026-06-01 14:20', settleTime: '2026-06-01 23:00', status: 'done' },
+        { id: 'YX20260530003', name: '搭建小茅屋', type: 'course', amount: 150.00, phone: '18698765432', distributor: '李大力', buyerPhone: '15811113333', rate: '15%', commission: 22.50, agency: '诗界教育', extraRate: '3%', extraAmt: 4.50, time: '2026-05-30 09:15', settleTime: null, status: 'pending' },
+        { id: 'YX20260522004', name: '自然探索营', type: 'course', amount: 298.00, phone: '18698765432', distributor: '李大力', buyerPhone: '13722224444', rate: '15%', commission: 44.70, agency: '离泰文化', extraRate: '2%', extraAmt: 5.96, time: '2026-05-22 08:30', settleTime: '2026-05-22 23:00', status: 'done' },
+        { id: 'YX20260520005', name: '我为杜甫建茅屋', type: 'course', amount: 586.67, phone: '13655667788', distributor: '张小红', buyerPhone: '13533335555', rate: '15%', commission: 88.00, agency: '杜甫草堂', extraRate: '5%', extraAmt: 29.33, time: '2026-05-20 16:00', settleTime: '2026-05-20 23:00', status: 'done' },
+        { id: 'YX20260518006', name: '盆景美学·指尖山水', type: 'course', amount: 373.33, phone: '15099887766', distributor: '赵思远', buyerPhone: '15944446666', rate: '15%', commission: 56.00, agency: '成都尚古志文化旅游有限公司', extraRate: '5%', extraAmt: 18.67, time: '2026-05-18 11:20', settleTime: null, status: 'refund' },
+        { id: 'YX20260515007', name: '诗界无心·草堂寻心', type: 'course', amount: 200.00, phone: '17712340987', distributor: '刘佳', buyerPhone: '13655557777', rate: '15%', commission: 30.00, agency: '诗界教育', extraRate: '3%', extraAmt: 6.00, time: '2026-05-15 09:00', settleTime: '2026-05-15 23:00', status: 'done' },
+        { id: 'YX20260512008', name: '搭建小茅屋', type: 'course', amount: 150.00, phone: '18856781234', distributor: '陈伟', buyerPhone: '13166668888', rate: '15%', commission: 22.50, agency: '', extraRate: null, extraAmt: 0, time: '2026-05-12 14:30', settleTime: null, status: 'pending' },
     ];
+
+    // 分销员所属机构（绑定时间 + 状态），按分销员姓名映射，未配置的分销员视为暂未绑定
+    var orgMap = {
+        '王小明': [
+            { name: '成都尚古志文化旅游有限公司', bindTime: '2026-05-10 09:20', status: 'bound' },
+            { name: '诗界教育', bindTime: '2026-06-01 11:05', status: 'bound' }
+        ],
+        '李大力': [
+            { name: '诗界教育', bindTime: '2026-05-12 14:00', status: 'bound' },
+            { name: '离泰文化', bindTime: '2026-05-20 10:30', status: 'bound' }
+        ],
+        '张小红': [{ name: '杜甫草堂', bindTime: '2026-05-18 16:40', status: 'bound' }],
+        '赵思远': [{ name: '成都尚古志文化旅游有限公司', bindTime: '2026-05-15 09:00', status: 'bound' }],
+        '刘佳': [{ name: '诗界教育', bindTime: '2026-05-10 15:20', status: 'bound' }]
+    };
 
     // 提现数据用于计算余额（提现只有成功 / 失败两种结果）
     var allWithdraws = [
@@ -237,6 +275,10 @@
         var map = { done: ['green', '已结算'], pending: ['orange', '待结算'], refund: ['red', '已作废'] };
         var m = map[status] || ['gray', status];
         return '<span class="tag ' + m[0] + '">' + m[1] + '</span>';
+    }
+    /* 分销产品类型标签：课程 / 商品（与分销订单管理一致） */
+    function typeTag(t) {
+        return t === 'course' ? '<span class="tag blue">课程</span>' : '<span class="tag purple">商品</span>';
     }
 
     // 分销员身份证号（真实场景由接口返回，此处做演示数据）
@@ -294,23 +336,43 @@
         document.getElementById('statPending').textContent = '¥' + fmt(pending);
         document.getElementById('statRate').textContent = rate;
 
-        // 分销订单表格（与分销订单管理列一致，省略分销员 / 分销员账号）
+        // 所属机构列表
+        var orgs = orgMap[name] || [];
+        document.getElementById('orgCount').textContent = '共 ' + orgs.length + ' 家';
+        var orgHtml = '';
+        orgs.forEach(function(g, i) {
+            orgHtml += '<tr>'
+                 + '<td>' + (i + 1) + '</td>'
+                 + '<td>' + g.name + '</td>'
+                 + '<td style="font-size:12px;color:#86868b;">' + g.bindTime + '</td>'
+                 + '<td><span class="tag green">已绑定</span></td></tr>';
+        });
+        document.getElementById('orgTableBody').innerHTML = orgHtml
+            || '<tr><td colspan="4" style="text-align:center;color:#999;padding:40px;">该分销员暂未绑定机构</td></tr>';
+
+        // 分销订单表格（新增所属机构 / 机构额外提成比例 / 额外提成金额 / 总佣金列）
         document.getElementById('orderCount').textContent = '共 ' + totalOrders + ' 笔';
         var html = '';
         orders.forEach(function(o) {
+            var totalC = o.commission + (o.extraAmt || 0);
             html += '<tr>'
                  + '<td style="font-size:12px;color:#86868b;">' + o.id + '</td>'
                  + '<td>' + o.name + '</td>'
+                 + '<td>' + typeTag(o.type) + '</td>'
                  + '<td>¥' + o.amount.toFixed(2) + '</td>'
                  + '<td style="font-family:monospace;">' + o.buyerPhone + '</td>'
                  + '<td>' + o.rate + '</td>'
                  + '<td><b>¥' + o.commission.toFixed(2) + '</b></td>'
+                 + '<td>' + (o.agency || '<span style="color:#c0c0c5;">—</span>') + '</td>'
+                 + '<td>' + (o.extraRate || '<span style="color:#c0c0c5;">—</span>') + '</td>'
+                 + '<td>¥' + (o.extraAmt || 0).toFixed(2) + '</td>'
+                 + '<td><b style="color:#0066cc;">¥' + totalC.toFixed(2) + '</b></td>'
                  + '<td style="font-size:12px;color:#86868b;">' + o.time + '</td>'
                  + '<td style="font-size:12px;color:#86868b;">' + (o.settleTime || '-') + '</td>'
                  + '<td>' + statusTag(o.status) + '</td></tr>';
         });
         document.getElementById('orderTableBody').innerHTML = html
-            || '<tr><td colspan="9" style="text-align:center;color:#999;padding:40px;">暂无数据</td></tr>';
+            || '<tr><td colspan="14" style="text-align:center;color:#999;padding:40px;">暂无数据</td></tr>';
     }
 
     init();
@@ -338,10 +400,17 @@
                 <li><strong>待结算金额</strong>：订单暂未结算的佣金；</li>
                 <li><strong>当前分佣比例</strong>：该分销员当前等级对应的佣金计提比例。</li>
             </ul>
-            <h4>三、分销订单表格</h4>
+            <h4>三、所属机构列表</h4>
+            <ul>
+                <li>展示该分销员绑定的推广机构：机构名称、绑定时间与绑定状态；</li>
+                <li>绑定机构后，该机构用户下单的订单计入该分销员推广收益，未绑定机构展示「该分销员暂未绑定机构」。</li>
+            </ul>
+            <h4>四、分销订单表格</h4>
             <ul>
                 <li>采用与「分销订单管理」一致的表格结构，列出该分销员的推广订单；</li>
-                <li>列含：订单编号、订单名称、订单金额、下单人账号、分佣比例、佣金、下单时间、结算时间、状态（已结算 / 待结算 / 已作废）；</li>
+                <li>列含：订单编号、订单名称、订单金额、下单人账号、分佣比例、佣金、<strong>所属机构、机构额外提成比例、额外提成金额、总佣金</strong>、下单时间、结算时间、状态（已结算 / 待结算 / 已作废）；</li>
+                <li><strong>机构额外提成</strong>：订单归属机构在基础分销佣金之外按「额外提成比例」计提的金额（额外提成金额 = 订单金额 × 比例）；未关联机构时显示「—」且无额外提成；</li>
+                <li><strong>总佣金 = 佣金 + 额外提成金额</strong>（蓝色加粗展示），作废订单佣金不计入收益。</li>
             </ul>
         </div>
     </div>

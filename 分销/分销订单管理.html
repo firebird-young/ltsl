@@ -157,7 +157,7 @@
         .table-wrap {
             background: #fff; border-radius: var(--radius-card); overflow-x: auto; box-shadow: var(--shadow-card);
         }
-        table { width: 100%; border-collapse: collapse; min-width: 1240px; }
+        table { width: 100%; border-collapse: collapse; min-width: 1640px; }
         thead th {
             font-size: 12px; font-weight: 600; color: var(--ink-subtle); text-align: left;
             padding: 14px 16px; border-bottom: 1px solid var(--border); background: #fafafc;
@@ -385,6 +385,10 @@
                         <th>下单人账号</th>
                         <th>分佣比例</th>
                         <th>佣金</th>
+                        <th>所属机构</th>
+                        <th>机构额外提成比例</th>
+                        <th>额外提成金额</th>
+                        <th>总佣金</th>
                         <th>下单时间</th>
                         <th>结算时间</th>
                         <th>状态</th>
@@ -402,17 +406,17 @@
 <script>
     /* ===== 模拟数据 ===== */
     var orderData = [
-        { id: 'YX20260605009', name: '思畅 富锶低氘矿泉水', type: 'product', amount: 298.00, phone: '18698765432', distributor: '李大力', buyerPhone: '15811113333', rate: '12%', commission: 35.76, time: '2026-06-05 15:40', settleTime: null, status: 'pending' },
-        { id: 'YX20260604010', name: '杜甫草堂文创茶具套装', type: 'product', amount: 268.00, phone: '15099887766', distributor: '赵思远', buyerPhone: '15944446666', rate: '12%', commission: 32.16, time: '2026-06-04 09:20', settleTime: '2026-06-04 23:00', status: 'done' },
-        { id: 'YX20260602001', name: '盆景美学·指尖山水', type: 'course', amount: 373.33, phone: '13812345678', distributor: '王小明', buyerPhone: '13900001111', rate: '15%', commission: 56.00, time: '2026-06-02 10:30', settleTime: '2026-06-02 23:00', status: 'done' },
-        { id: 'YX20260601002', name: '诗界无心·草堂寻心', type: 'course', amount: 200.00, phone: '13812345678', distributor: '王小明', buyerPhone: '13900002222', rate: '15%', commission: 30.00, time: '2026-06-01 14:20', settleTime: '2026-06-01 23:00', status: 'done' },
-        { id: 'YX20260530003', name: '搭建小茅屋', type: 'course', amount: 150.00, phone: '18698765432', distributor: '李大力', buyerPhone: '15811113333', rate: '15%', commission: 22.50, time: '2026-05-30 09:15', settleTime: null, status: 'pending' },
-        { id: 'YX20260528011', name: '非遗蜀绣书签礼盒', type: 'product', amount: 128.00, phone: '13655667788', distributor: '张小红', buyerPhone: '13533335555', rate: '12%', commission: 15.36, time: '2026-05-28 20:10', settleTime: '2026-05-28 23:00', status: 'done' },
-        { id: 'YX20260522004', name: '自然探索营', type: 'course', amount: 298.00, phone: '18698765432', distributor: '李大力', buyerPhone: '13722224444', rate: '15%', commission: 44.70, time: '2026-05-22 08:30', settleTime: '2026-05-22 23:00', status: 'done' },
-        { id: 'YX20260520005', name: '我为杜甫建茅屋', type: 'course', amount: 586.67, phone: '13655667788', distributor: '张小红', buyerPhone: '13533335555', rate: '15%', commission: 88.00, time: '2026-05-20 16:00', settleTime: '2026-05-20 23:00', status: 'done' },
-        { id: 'YX20260518006', name: '盆景美学·指尖山水', type: 'course', amount: 373.33, phone: '15099887766', distributor: '赵思远', buyerPhone: '15944446666', rate: '15%', commission: 56.00, time: '2026-05-18 11:20', settleTime: null, status: 'refund' },
-        { id: 'YX20260515007', name: '诗界无心·草堂寻心', type: 'course', amount: 200.00, phone: '17712340987', distributor: '刘佳', buyerPhone: '13655557777', rate: '15%', commission: 30.00, time: '2026-05-15 09:00', settleTime: '2026-05-15 23:00', status: 'done' },
-        { id: 'YX20260512008', name: '搭建小茅屋', type: 'course', amount: 150.00, phone: '18856781234', distributor: '陈伟', buyerPhone: '13166668888', rate: '15%', commission: 22.50, time: '2026-05-12 14:30', settleTime: null, status: 'pending' },
+        { id: 'YX20260605009', name: '思畅 富锶低氘矿泉水', type: 'product', amount: 298.00, phone: '18698765432', distributor: '李大力', buyerPhone: '15811113333', rate: '12%', commission: 35.76, agency: '离泰文化', extraRate: '2%', extraAmt: 5.96, time: '2026-06-05 15:40', settleTime: null, status: 'pending' },
+        { id: 'YX20260604010', name: '杜甫草堂文创茶具套装', type: 'product', amount: 268.00, phone: '15099887766', distributor: '赵思远', buyerPhone: '15944446666', rate: '12%', commission: 32.16, agency: '成都尚古志文化旅游有限公司', extraRate: '5%', extraAmt: 13.40, time: '2026-06-04 09:20', settleTime: '2026-06-04 23:00', status: 'done' },
+        { id: 'YX20260602001', name: '盆景美学·指尖山水', type: 'course', amount: 373.33, phone: '13812345678', distributor: '王小明', buyerPhone: '13900001111', rate: '15%', commission: 56.00, agency: '成都尚古志文化旅游有限公司', extraRate: '5%', extraAmt: 18.67, time: '2026-06-02 10:30', settleTime: '2026-06-02 23:00', status: 'done' },
+        { id: 'YX20260601002', name: '诗界无心·草堂寻心', type: 'course', amount: 200.00, phone: '13812345678', distributor: '王小明', buyerPhone: '13900002222', rate: '15%', commission: 30.00, agency: '成都尚古志文化旅游有限公司', extraRate: '5%', extraAmt: 10.00, time: '2026-06-01 14:20', settleTime: '2026-06-01 23:00', status: 'done' },
+        { id: 'YX20260530003', name: '搭建小茅屋', type: 'course', amount: 150.00, phone: '18698765432', distributor: '李大力', buyerPhone: '15811113333', rate: '15%', commission: 22.50, agency: '诗界教育', extraRate: '3%', extraAmt: 4.50, time: '2026-05-30 09:15', settleTime: null, status: 'pending' },
+        { id: 'YX20260528011', name: '非遗蜀绣书签礼盒', type: 'product', amount: 128.00, phone: '13655667788', distributor: '张小红', buyerPhone: '13533335555', rate: '12%', commission: 15.36, agency: '杜甫草堂', extraRate: '5%', extraAmt: 6.40, time: '2026-05-28 20:10', settleTime: '2026-05-28 23:00', status: 'done' },
+        { id: 'YX20260522004', name: '自然探索营', type: 'course', amount: 298.00, phone: '18698765432', distributor: '李大力', buyerPhone: '13722224444', rate: '15%', commission: 44.70, agency: '离泰文化', extraRate: '2%', extraAmt: 5.96, time: '2026-05-22 08:30', settleTime: '2026-05-22 23:00', status: 'done' },
+        { id: 'YX20260520005', name: '我为杜甫建茅屋', type: 'course', amount: 586.67, phone: '13655667788', distributor: '张小红', buyerPhone: '13533335555', rate: '15%', commission: 88.00, agency: '杜甫草堂', extraRate: '5%', extraAmt: 29.33, time: '2026-05-20 16:00', settleTime: '2026-05-20 23:00', status: 'done' },
+        { id: 'YX20260518006', name: '盆景美学·指尖山水', type: 'course', amount: 373.33, phone: '15099887766', distributor: '赵思远', buyerPhone: '15944446666', rate: '15%', commission: 56.00, agency: '成都尚古志文化旅游有限公司', extraRate: '5%', extraAmt: 18.67, time: '2026-05-18 11:20', settleTime: null, status: 'refund' },
+        { id: 'YX20260515007', name: '诗界无心·草堂寻心', type: 'course', amount: 200.00, phone: '17712340987', distributor: '刘佳', buyerPhone: '13655557777', rate: '15%', commission: 30.00, agency: '诗界教育', extraRate: '3%', extraAmt: 6.00, time: '2026-05-15 09:00', settleTime: '2026-05-15 23:00', status: 'done' },
+        { id: 'YX20260512008', name: '搭建小茅屋', type: 'course', amount: 150.00, phone: '18856781234', distributor: '陈伟', buyerPhone: '13166668888', rate: '15%', commission: 22.50, agency: '', extraRate: null, extraAmt: 0, time: '2026-05-12 14:30', settleTime: null, status: 'pending' },
     ];
 
     var orderPage = 1, orderPageSize = 6;
@@ -541,6 +545,7 @@
         var pageData = filtered.slice(start, start + orderPageSize);
         var html = '';
         pageData.forEach(function(o) {
+            var totalC = o.commission + (o.extraAmt || 0);
             html += '<tr><td style="font-size:12px;color:var(--ink-subtle);">' + o.id + '</td>'
                  + '<td>' + o.name + '</td>'
                  + '<td>' + typeTag(o.type) + '</td>'
@@ -550,11 +555,15 @@
                  + '<td style="font-family:monospace;">' + o.buyerPhone + '</td>'
                  + '<td>' + o.rate + '</td>'
                  + '<td><b>¥' + o.commission.toFixed(2) + '</b></td>'
+                 + '<td>' + (o.agency || '<span style="color:#c0c0c5;">—</span>') + '</td>'
+                 + '<td>' + (o.extraRate || '<span style="color:#c0c0c5;">—</span>') + '</td>'
+                 + '<td>¥' + (o.extraAmt || 0).toFixed(2) + '</td>'
+                 + '<td><b style="color:var(--accent);">¥' + totalC.toFixed(2) + '</b></td>'
                  + '<td style="font-size:12px;color:var(--ink-subtle);">' + o.time + '</td>'
                  + '<td style="font-size:12px;color:var(--ink-subtle);">' + (o.settleTime || '-') + '</td>'
                  + '<td>' + statusTag(o.status) + '</td></tr>';
         });
-        if (!html) html = '<tr><td colspan="12" style="text-align:center;color:var(--ink-subtle);padding:40px;">暂无数据</td></tr>';
+        if (!html) html = '<tr><td colspan="16" style="text-align:center;color:var(--ink-subtle);padding:40px;">暂无数据</td></tr>';
         document.getElementById('orderTableBody').innerHTML = html;
         renderPagination('orderPagination', totalPages, orderPage, goOrderPage);
     }
@@ -597,6 +606,7 @@
                 <li><strong>分销产品类型</strong>：新增该筛选条件与列表列，区分「<span class="tag blue" style="font-size:11px;">课程</span>」与「<span class="tag purple" style="font-size:11px;">商品</span>」两类分销产品；筛选支持全部类型 / 课程 / 商品多选联动（勾选「全部类型」即全选，取消任一子项后「全部类型」自动取消），与绑定记录页的分销类型口径一致；本期只有课程的分销，这里的字段是为后续扩展使用</li>
                 <li><strong>佣金统计总额</strong>：选择下单或结算时间区间后，表格上方自动汇总该区间内筛选订单数与订单金额、佣金总额及已结算 / 待结算 / 已作废佣金；</li>
                 <li><strong>状态含义</strong>：已结算 / 待结算 / 已作废，已作废订单佣金不计入结算；</li>
+                <li><strong>机构额外提成</strong>：列表含<strong>所属机构、机构额外提成比例、额外提成金额、总佣金</strong>四列——额外提成金额 = 订单金额 × 机构额外提成比例（机构在基础分销佣金之外的计提），<strong>总佣金 = 佣金 + 额外提成金额</strong>（蓝色加粗）；未关联机构时显示「—」且无额外提成；</li>
                 <li><strong>结算规则</strong>：订单成交后进入「待结算」，已核销/已过期且7天无退款的订单结算并发放佣金「已结算」；</li>
                 <li><strong>分销员姓名</strong>：点击跳转到对应分销员详情页查看其完整数据；</li>
                 <li><strong>导出</strong>：将当前筛选结果导出）。</li>
